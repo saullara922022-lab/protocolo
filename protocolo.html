@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Código IMA</title>
+<style>
+  :root {
+    --bg: #f0f2f7;
+    --card: #ffffff;
+    --card2: #e8ecf5;
+    --border: #c8cedd;
+    --text: #1a1e2e;
+    --muted: #5a6080;
+    --yes: #1a7a4a;
+    --yes-h: #22a060;
+    --no: #8b2020;
+    --no-h: #b83030;
+    --back: #3a4e80;
+    --back-h: #4a60a0;
+    --restart: #1a3a5c;
+    --restart-h: #2a5080;
+    --accent: #3a5f9a;
+    --warn-text: #7a5000;
+    --tag-bg: #dde2f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 12px 40px; }
+
+  .header { width: 100%; max-width: 680px; text-align: center; margin-bottom: 28px; }
+  .header-badge { display: inline-block; background: #8b2020; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 2px; padding: 4px 12px; border-radius: 3px; margin-bottom: 10px; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .header p { color: var(--muted); font-size: 13px; }
+
+  .card { width: 100%; max-width: 680px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 28px 24px; position: relative; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+
+  .phase-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 3px 10px; border-radius: 3px; margin-bottom: 14px; }
+  .question { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 10px; }
+  .sub { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 22px; }
+  .sub ul { padding-left: 18px; margin-top: 6px; }
+  .sub ul li { margin-bottom: 4px; }
+
+  .action-card { border-radius: 8px; padding: 18px 20px; margin-bottom: 22px; border-left: 4px solid; }
+  .action-card.green { background: #e6f5ed; border-color: #2d8a50; }
+  .action-card.red { background: #faeaea; border-color: #8a2020; }
+  .action-card.blue { background: #e6f0f8; border-color: #2a6090; }
+  .action-card.orange { background: #fdf5e6; border-color: #906020; }
+  .action-card.purple { background: #f2eefa; border-color: #6040a0; }
+  .action-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .action-card p, .action-card li { font-size: 14px; color: #2a3050; line-height: 1.6; }
+  .action-card ul { padding-left: 18px; }
+  .action-card ul li { margin-bottom: 3px; }
+
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .btn { border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; padding: 13px 28px; transition: background 0.15s, transform 0.1s; letter-spacing: 0.3px; flex: 1; min-width: 120px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-yes { background: var(--yes); color: #fff; }
+  .btn-yes:hover { background: var(--yes-h); }
+  .btn-no { background: var(--no); color: #fff; }
+  .btn-no:hover { background: var(--no-h); }
+  .btn-action { background: var(--accent); color: #fff; }
+  .btn-action:hover { background: #4a70b0; }
+
+  .nav-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-back { background: var(--back); color: #fff; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 7px; border: none; cursor: pointer; transition: background 0.15s; }
+  .btn-back:hover { background: var(--back-h); }
+  .btn-restart { background: var(--restart); color: #fff; font-size: 13px; font-weight: 600; padding: 9px 18px; border-radius: 7px; border: none; cursor: pointer; transition: background 0.15s; }
+  .btn-restart:hover { background: var(--restart-h); }
+
+  .progress-bar { width: 100%; max-width: 680px; height: 3px; background: var(--border); border-radius: 2px; margin-bottom: 18px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+
+  .breadcrumb { width: 100%; max-width: 680px; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .crumb { font-size: 11px; color: var(--muted); background: var(--tag-bg); padding: 2px 8px; border-radius: 3px; }
+
+  .disclaimer { width: 100%; max-width: 680px; margin-top: 20px; background: #fdf8e6; border: 1px solid #d4b84a; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #7a5a00; }
+
+  .splash { text-align: center; padding: 10px 0; }
+  .splash h2 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+  .splash p { color: var(--muted); font-size: 14px; margin-bottom: 28px; max-width: 400px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+  .splash .btn { max-width: 260px; margin: 0 auto; display: block; font-size: 16px; padding: 15px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">ISQUEMIA MESENTÉRICA AGUDA</div>
+  <h1>Guía de Decisión Clínica</h1>
+  <p>Protocolo estructurado para el manejo del paciente con sospecha de IMA</p>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+<div class="breadcrumb" id="breadcrumb"></div>
+<div class="card" id="card"></div>
+<div class="disclaimer">⚠️ Esta herramienta es un apoyo clínico basado en un protocolo institucional. No reemplaza el juicio médico. Úsese en conjunto con la evaluación clínica del paciente.</div>
+
+<script>
+const nodes = {
+  splash: { type: 'splash' },
+
+  q1: {
+    type: 'q', phase: 'Evaluación inicial', phaseColor: '#1a3a5c',
+    question: '¿El paciente presenta dolor abdominal sospechoso de IMA?',
+    sub: 'Considerar:<ul><li>Dolor abdominal desproporcionado (EVA > 8)</li><li>Antecedentes de patología vascular, aterosclerosis, FA o arritmias</li></ul>',
+    yes: 'q2', no: 'a_otras1'
+  },
+  a_otras1: {
+    type: 'action', color: 'blue',
+    title: 'Buscar otras causas de dolor abdominal',
+    content: 'El cuadro clínico no es sugerente de IMA. Continuar estudio diferencial.',
+    end: true
+  },
+  q2: {
+    type: 'q', phase: 'Activación del código', phaseColor: '#4a2060',
+    question: '¿Existe sospecha clara de IMA tras la evaluación inicial?',
+    yes: 'a_codigo', no: 'a_otras1'
+  },
+  a_codigo: {
+    type: 'action', color: 'red',
+    title: '🚨 Activar Código IMA',
+    content: 'Llamar a Cirugía de Guardia. Iniciar protocolo de activación:',
+    list: ['Analítica completa','Fluidoterapia','Dieta 0','Sonda nasogástrica (SNG)','Sonda vesical','Colocar 2 vías periféricas','ATB de amplio espectro','Monitorización del paciente','Avisar a observación A','Protocolo de prevención de daño renal por contraste','Avisar a Radiología, Cirugía Vascular y Anestesia-Reanimación'],
+    next: 'q3'
+  },
+  q3: {
+    type: 'q', phase: 'Diagnóstico por imagen', phaseColor: '#1a4a2a',
+    question: '¿Solicitar AngioTC urgente?',
+    sub: 'Una vez activado el Código IMA y estabilizado el paciente, proceder con AngioTC para clasificar la etiología.',
+    yes: 'q4', no: 'q4'
+  },
+  q4: {
+    type: 'q', phase: 'Resultado del AngioTC', phaseColor: '#1a4a2a',
+    question: '¿Cuál es el resultado del AngioTC?',
+    options: [
+      { label: 'IMA Arterial — Embolismo', next: 'q_embolismo_peri' },
+      { label: 'IMA Arterial — Trombosis (Oclusión proximal AMS)', next: 'q_trombosis_prox_peri' },
+      { label: 'IMA Arterial — Trombosis (Oclusión distal AMS)', next: 'q_trombosis_dist_peri' },
+      { label: 'Trombosis venosa', next: 'q_venosa_peri' },
+      { label: 'NOMI (No oclusiva)', next: 'q_nomi_peri' },
+    ]
+  },
+
+  // EMBOLISMO
+  q_embolismo_peri: {
+    type: 'q', phase: 'Embolismo — Evaluación', phaseColor: '#7a3010',
+    question: '¿Presenta irritación peritoneal o signos radiológicos de isquemia avanzada de asas?',
+    yes: 'q_embolismo_operable', no: 'a_embolismo_endo'
+  },
+  q_embolismo_operable: {
+    type: 'q', phase: 'Embolismo — Operabilidad', phaseColor: '#7a3010',
+    question: '¿Es el paciente operable?',
+    yes: 'a_embolismo_cx', no: 'a_paliativos'
+  },
+  a_embolismo_cx: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Laparotomía exploradora',
+    content: 'Embolectomía abierta ± Resección intestinal ± Abdomen abierto y second look.',
+    next: 'q_abdomen_abierto_1'
+  },
+  a_embolismo_endo: {
+    type: 'action', color: 'purple',
+    title: 'Sin indicación quirúrgica inmediata — Manejo conservador',
+    content: 'Iniciar anticoagulación. Seguimiento clínico estrecho. Considerar revascularización endovascular si evolución desfavorable.',
+    next: 'q_abdomen_abierto_1'
+  },
+
+  // TROMBOSIS PROXIMAL AMS
+  q_trombosis_prox_peri: {
+    type: 'q', phase: 'Trombosis proximal AMS — Evaluación', phaseColor: '#5a1a10',
+    question: '¿Presenta irritación peritoneal o signos radiológicos de isquemia avanzada de asas?',
+    yes: 'q_trombosis_prox_operable', no: 'a_trombosis_prox_endo'
+  },
+  q_trombosis_prox_operable: {
+    type: 'q', phase: 'Trombosis proximal AMS — Operabilidad', phaseColor: '#5a1a10',
+    question: '¿Es el paciente operable?',
+    yes: 'a_trombosis_prox_cx', no: 'a_paliativos'
+  },
+  a_trombosis_prox_cx: {
+    type: 'action', color: 'red',
+    title: 'Abordaje abierto — Cirugía Vascular + Cirugía General',
+    content: 'En función de la localización se valora la forma de revascularización. Revascularización abierta ± Resección intestinal ± Abdomen abierto y second look.',
+    next: 'q_necrosis_ext_prox'
+  },
+  q_necrosis_ext_prox: {
+    type: 'q', phase: 'Trombosis proximal AMS — Evaluación post-cx', phaseColor: '#5a1a10',
+    question: '¿Existen necrosis extensas de asas de intestino delgado?',
+    yes: 'a_no_revasc', no: 'q_abdomen_abierto_1'
+  },
+  a_trombosis_prox_endo: {
+    type: 'action', color: 'purple',
+    title: 'Radiología Intervencionista — Revascularización endovascular',
+    content: 'Trombectomía + angioplastia. Monitorización estrecha post-procedimiento.',
+    next: 'q_necrosis_post_endo_prox'
+  },
+  q_necrosis_post_endo_prox: {
+    type: 'q', phase: 'Trombosis proximal — Post endovascular', phaseColor: '#5a1a10',
+    question: '¿Sospecha de necrosis tras el procedimiento endovascular de revascularización?',
+    yes: 'a_lap_revision_prox', no: 'q_seguimiento_endo'
+  },
+  a_lap_revision_prox: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Valorar laparoscopía diagnóstica',
+    content: 'Revisión de asas intestinales. Si necrosis extensa, considerar abordaje abierto con Cirugía Vascular.',
+    next: 'q_necrosis_ext_prox2'
+  },
+  q_necrosis_ext_prox2: {
+    type: 'q', phase: 'Post endovascular proximal — Evaluación de necrosis', phaseColor: '#5a1a10',
+    question: '¿Existen necrosis extensas de asas de intestino delgado?',
+    yes: 'a_no_revasc', no: 'q_seguimiento_endo'
+  },
+
+  // TROMBOSIS DISTAL AMS
+  q_trombosis_dist_peri: {
+    type: 'q', phase: 'Trombosis distal AMS — Evaluación', phaseColor: '#5a1a10',
+    question: '¿Presenta irritación peritoneal o signos radiológicos de isquemia avanzada de asas?',
+    yes: 'q_trombosis_dist_operable', no: 'a_trombosis_dist_endo'
+  },
+  q_trombosis_dist_operable: {
+    type: 'q', phase: 'Trombosis distal AMS — Operabilidad', phaseColor: '#5a1a10',
+    question: '¿Es el paciente operable?',
+    yes: 'a_trombosis_dist_cx', no: 'a_paliativos'
+  },
+  a_trombosis_dist_cx: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Laparotomía exploradora',
+    content: 'Embolectomía abierta ± Resección intestinal ± Abdomen abierto y second look.',
+    next: 'q_abdomen_abierto_1'
+  },
+  a_trombosis_dist_endo: {
+    type: 'action', color: 'purple',
+    title: 'Radiología Intervencionista — Revascularización endovascular',
+    content: 'Trombectomía + angioplastia. Monitorización estrecha post-procedimiento.',
+    next: 'q_necrosis_post_endo_dist'
+  },
+  q_necrosis_post_endo_dist: {
+    type: 'q', phase: 'Trombosis distal — Post endovascular', phaseColor: '#5a1a10',
+    question: '¿Sospecha de necrosis tras el procedimiento endovascular de revascularización?',
+    yes: 'a_lap_revision_dist', no: 'q_seguimiento_endo'
+  },
+  a_lap_revision_dist: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Valorar laparoscopía diagnóstica',
+    content: 'Revisión de asas intestinales. Si necrosis extensa, no revascularización adicional.',
+    next: 'q_necrosis_ext_dist'
+  },
+  q_necrosis_ext_dist: {
+    type: 'q', phase: 'Post endovascular distal — Evaluación de necrosis', phaseColor: '#5a1a10',
+    question: '¿Existen necrosis extensas de asas de intestino delgado?',
+    yes: 'a_no_revasc', no: 'q_seguimiento_endo'
+  },
+
+  // TROMBOSIS VENOSA
+  q_venosa_peri: {
+    type: 'q', phase: 'Trombosis venosa — Evaluación', phaseColor: '#1a3a6a',
+    question: '¿Presenta irritación peritoneal o signos radiológicos de isquemia avanzada de asas?',
+    yes: 'q_venosa_operable', no: 'a_anticoagulacion'
+  },
+  q_venosa_operable: {
+    type: 'q', phase: 'Trombosis venosa — Operabilidad', phaseColor: '#1a3a6a',
+    question: '¿Es el paciente operable?',
+    yes: 'a_venosa_cx', no: 'a_paliativos'
+  },
+  a_venosa_cx: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Laparotomía exploradora',
+    content: 'Laparotomía exploradora ± Resección intestinal ± Second look.',
+    next: 'q_abdomen_abierto_1'
+  },
+  a_anticoagulacion: {
+    type: 'action', color: 'blue',
+    title: 'Anticoagulación',
+    content: 'Sin signos de peritonitis ni isquemia avanzada. Iniciar anticoagulación sistémica. Monitorización clínica estrecha en UCI/REA.',
+    end: true
+  },
+
+  // NOMI
+  q_nomi_peri: {
+    type: 'q', phase: 'NOMI — Evaluación', phaseColor: '#2a4a1a',
+    question: '¿Presenta irritación peritoneal o signos radiológicos de isquemia avanzada de asas?',
+    yes: 'q_nomi_operable', no: 'a_nomi_uci'
+  },
+  q_nomi_operable: {
+    type: 'q', phase: 'NOMI — Operabilidad', phaseColor: '#2a4a1a',
+    question: '¿Es el paciente operable?',
+    yes: 'a_nomi_cx', no: 'a_paliativos'
+  },
+  a_nomi_cx: {
+    type: 'action', color: 'red',
+    title: 'Cirugía General — Laparotomía exploradora',
+    content: 'Laparotomía exploradora ± Resección ± Second look.',
+    next: 'q_abdomen_abierto_1'
+  },
+  a_nomi_uci: {
+    type: 'action', color: 'blue',
+    title: 'UCI — Tratamiento de soporte',
+    content: 'Optimización hemodinámica. Vasopresores si precisa. Papaverina intraarterial si disponible. Reevaluación clínica continua.',
+    end: true
+  },
+
+  // NODOS COMPARTIDOS
+  q_abdomen_abierto_1: {
+    type: 'q', phase: 'Post-quirúrgico — Revisión', phaseColor: '#4a3010',
+    question: '¿El paciente quedó con el abdomen abierto?',
+    yes: 'q_second_look', no: 'q_abd_cerrado_seguimiento'
+  },
+  q_second_look: {
+    type: 'q', phase: 'Abdomen abierto — Revisión 48h', phaseColor: '#4a3010',
+    question: 'Revisión en 48 horas: ¿Se cumplen los tres criterios para cierre?',
+    sub: '<ul><li>Buen estado general del paciente</li><li>Delimitación clara de zonas de isquemia</li><li>Posibilidad de anastomosis segura</li></ul>',
+    yes: 'a_cierre_definitivo', no: 'a_abdomen_abierto_nuevo'
+  },
+  a_cierre_definitivo: {
+    type: 'action', color: 'green',
+    title: '✅ Cierre abdominal definitivo',
+    content: 'Criterios cumplidos. Proceder con cierre abdominal definitivo.',
+    next: 'q_abd_cerrado_seguimiento'
+  },
+  a_abdomen_abierto_nuevo: {
+    type: 'action', color: 'orange',
+    title: 'Abdomen abierto nuevamente',
+    content: 'Criterios no cumplidos. Mantener abdomen abierto. Nueva revisión en 48h.',
+    next: 'q_second_look'
+  },
+  q_abd_cerrado_seguimiento: {
+    type: 'q', phase: 'Seguimiento post-quirúrgico', phaseColor: '#1a3a4a',
+    question: '¿Presenta empeoramiento clínico, analítico o hemodinámico?',
+    yes: 'q_angio_follow_cx', no: 'a_recuperacion_cx'
+  },
+  q_angio_follow_cx: {
+    type: 'q', phase: 'Seguimiento — AngioTC de control', phaseColor: '#1a3a4a',
+    question: 'Repetir AngioTC. ¿Signos radiológicos de isquemia de asas?',
+    yes: 'a_cirugia_cx_follow', no: 'a_otras_causas_cx'
+  },
+  a_cirugia_cx_follow: {
+    type: 'action', color: 'red',
+    title: 'Cirugía — Valorar otras causas / reintervención',
+    content: 'Valorar reintervención quirúrgica. Descartar otras causas concurrentes.',
+    end: true
+  },
+  a_otras_causas_cx: {
+    type: 'action', color: 'blue',
+    title: 'Valorar otras causas',
+    content: 'Sin isquemia en AngioTC. Valorar diagnósticos alternativos. Valorar cirugía si existe duda razonable.',
+    end: true
+  },
+  a_recuperacion_cx: {
+    type: 'action', color: 'green',
+    title: '✅ Recuperación favorable',
+    content: 'Sin empeoramiento. Continuar recuperación en REA → Sala de Cirugía → Alta planificada.',
+    end: true
+  },
+  q_seguimiento_endo: {
+    type: 'q', phase: 'Seguimiento post-endovascular', phaseColor: '#1a3a4a',
+    question: '¿Presenta empeoramiento clínico, analítico o hemodinámico?',
+    yes: 'q_angio_follow_endo', no: 'a_recuperacion_endo'
+  },
+  q_angio_follow_endo: {
+    type: 'q', phase: 'Seguimiento — AngioTC de control', phaseColor: '#1a3a4a',
+    question: 'Repetir AngioTC. ¿Signos radiológicos de isquemia de asas?',
+    yes: 'a_cirugia_endo_follow', no: 'a_otras_causas_endo'
+  },
+  a_cirugia_endo_follow: {
+    type: 'action', color: 'red',
+    title: 'Cirugía — Valorar reintervención',
+    content: 'Valorar reintervención quirúrgica. Descartar otras causas concurrentes.',
+    end: true
+  },
+  a_otras_causas_endo: {
+    type: 'action', color: 'blue',
+    title: 'Valorar otras causas',
+    content: 'Sin isquemia en AngioTC. Valorar diagnósticos alternativos. Valorar cirugía si existe duda razonable.',
+    end: true
+  },
+  a_recuperacion_endo: {
+    type: 'action', color: 'green',
+    title: '✅ Recuperación favorable',
+    content: 'Sin empeoramiento. Continuar recuperación en REA → Sala de Cirugía → Alta planificada.',
+    end: true
+  },
+  a_paliativos: {
+    type: 'action', color: 'blue',
+    title: 'Medicina Interna — Medidas de confort y cuidados paliativos',
+    content: 'Paciente no operable. Traslado a Medicina Interna. Iniciar medidas de confort y cuidados paliativos. Informar a familia.',
+    end: true
+  },
+  a_no_revasc: {
+    type: 'action', color: 'blue',
+    title: 'No revascularización — Medidas de confort y cuidados paliativos',
+    content: 'Necrosis extensa de intestino delgado. No revascularización adicional. Medidas de confort y cuidados paliativos.',
+    end: true
+  },
+};
+
+let history = [], current = 'splash', breadcrumbs = [];
+
+function render() {
+  let node = nodes[current];
+  if (node && node.type === 'ref') { current = node.ref; node = nodes[current]; }
+  const card = document.getElementById('card');
+  document.getElementById('progress').style.width = Math.min(100, (history.length / 8) * 100) + '%';
+  document.getElementById('breadcrumb').innerHTML = breadcrumbs.slice(-5).map((b,i,a) =>
+    `<span class="crumb">${b}</span>${i<a.length-1?'<span class="crumb" style="background:none">›</span>':''}`
+  ).join('');
+  if (node.type === 'splash') { renderSplash(card); return; }
+  if (node.type === 'q' && node.options) { renderMulti(card, node); return; }
+  if (node.type === 'q') { renderQ(card, node); return; }
+  if (node.type === 'action') { renderAction(card, node); return; }
+}
+
+function renderSplash(card) {
+  card.innerHTML = `
+    <div class="splash">
+      <h2>Código IMA</h2>
+      <p>Guía de toma de decisiones clínicas para el manejo de la <strong>Isquemia Mesentérica Aguda</strong>. Siga el flujo paso a paso según la presentación del paciente.</p>
+      <button class="btn btn-action" onclick="go('q1')">Iniciar evaluación →</button>
+    </div>`;
+}
+
+function renderQ(card, node) {
+  card.innerHTML = `
+    <div class="phase-tag" style="background:${node.phaseColor}18;color:${node.phaseColor};border:1px solid ${node.phaseColor}50">${node.phase}</div>
+    <div class="question">${node.question}</div>
+    ${node.sub ? `<div class="sub">${node.sub}</div>` : ''}
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="go('${node.yes}','Sí')">✓ Sí</button>
+      <button class="btn btn-no" onclick="go('${node.no}','No')">✗ No</button>
+    </div>
+    ${nav()}`;
+}
+
+function renderMulti(card, node) {
+  const opts = node.options.map(o =>
+    `<button class="btn btn-action" style="flex:unset;width:100%;text-align:left;margin-bottom:8px;padding:12px 16px;font-size:14px;font-weight:600;" onclick="go('${o.next}','${o.label.replace(/'/g,"\\'")}')">▸ ${o.label}</button>`
+  ).join('');
+  card.innerHTML = `
+    <div class="phase-tag" style="background:#1a4a2a18;color:#1a7a40;border:1px solid #1a4a2a50">${node.phase}</div>
+    <div class="question">${node.question}</div>
+    <div style="display:flex;flex-direction:column;margin-bottom:16px">${opts}</div>
+    ${nav()}`;
+}
+
+function renderAction(card, node) {
+  card.innerHTML = `
+    <div class="action-card ${node.color}">
+      <h3>${node.title}</h3>
+      ${node.content ? `<p>${node.content}</p>` : ''}
+      ${node.list ? `<ul style="margin-top:8px">${node.list.map((l,i)=>`<li><strong>${i+1}.</strong> ${l}</li>`).join('')}</ul>` : ''}
+    </div>
+    ${node.next ? `<button class="btn btn-action" style="width:100%;margin-bottom:16px" onclick="go('${node.next}','Continuar')">Continuar →</button>` : ''}
+    ${nav()}`;
+}
+
+function nav() {
+  const back = history.length > 0 ? `<button class="btn-back" onclick="goBack()">← Regresar</button>` : '';
+  return `<div class="nav-row">${back}<button class="btn-restart" onclick="restart()">⟳ Volver al inicio</button></div>`;
+}
+
+function go(id, label) {
+  history.push(current);
+  if (label && label !== 'Continuar') breadcrumbs.push(label);
+  current = id; render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goBack() {
+  if (!history.length) return;
+  current = history.pop();
+  if (breadcrumbs.length) breadcrumbs.pop();
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function restart() {
+  history = []; breadcrumbs = []; current = 'splash';
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+render();
+</script>
+</body>
+</html>
